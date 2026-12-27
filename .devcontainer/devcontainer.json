@@ -1,7 +1,10 @@
 {
   "name": "${localWorkspaceFolderBasename}-vsc",
   "build": { "dockerfile": "Dockerfile", "context": ".." },
-  "runArgs": ["--name=${localWorkspaceFolderBasename}-vsc"],
+  "runArgs": [
+    "--name=${localWorkspaceFolderBasename}-vsc",
+    "--hostname=${localWorkspaceFolderBasename}-vsc"
+  ],
   "remoteUser": "dev",
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude"

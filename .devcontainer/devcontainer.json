@@ -1,0 +1,25 @@
+{
+  "name": "${localWorkspaceFolderBasename}-vsc",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "runArgs": ["--name=${localWorkspaceFolderBasename}-vsc"],
+  "remoteUser": "dev",
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/dev/.claude"
+  },
+  // Installs the operator skill (AGENT.md) as a link, so that edits in the repo apply at once.
+  "postCreateCommand": "mkdir -p /home/dev/.claude/skills && ln -sfn \"$PWD/skills/slr-engine\" /home/dev/.claude/skills/slr-engine",
+  "mounts": [
+    "source=slr-engine-claude,target=/home/dev/.claude,type=volume",
+    "source=slr-engine-gh,target=/home/dev/.config/gh,type=volume",
+    // Embedding model, downloaded on first use
+    "source=slr-engine-hf,target=/home/dev/.cache/huggingface,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "anthropic.claude-code"],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/dev/venv/bin/python"
+      }
+    }
+  }
+}

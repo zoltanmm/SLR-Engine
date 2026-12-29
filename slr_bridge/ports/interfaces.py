@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import datetime
     from pathlib import Path
 
@@ -82,15 +83,39 @@ class JobStore(Protocol):
     def write_job(self, project_id: ProjectId, job: JobState) -> None: ...
 
 
+class BackgroundProcess(Protocol):
+    """Handle to a background subprocess writing output to a log file."""
+
+    @property
+    def pid(self) -> int: ...
+
+    def wait(self, timeout_seconds: float) -> ProcessOutcome:
+        """Wait up to timeout_seconds for exit without terminating the process."""
+        ...
+
+    def on_exit(self, callback: Callable[[ProcessCompleted], None]) -> None:
+        """Register a callback invoked once when the process exits.
+
+        If the process has already exited when registered, the callback must
+        still be invoked once.
+        """
+        ...
+
+    def read_log_tail(self, max_lines: int = 15) -> tuple[str, ...]:
+        """Read up to max_lines trailing lines from the process log file."""
+        ...
+
+
 class SubprocessRunner(Protocol):
     """Port for running SLR-Engine scripts synchronously or in the background."""
 
     def run(self, spec: CommandSpec, timeout_seconds: float) -> ProcessOutcome: ...
 
-    def spawn_background(self, spec: CommandSpec, log_path: Path) -> int: ...
+    def spawn_background(self, spec: CommandSpec, log_path: Path) -> BackgroundProcess: ...
 
 
 __all__: tuple[str, ...] = (
+    "BackgroundProcess",
     "Clock",
     "CommandSpec",
     "JobStore",
